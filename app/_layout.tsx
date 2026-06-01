@@ -5,7 +5,7 @@ import { Inter_400Regular, Inter_300Light } from "@expo-google-fonts/inter";
 import Head from "expo-router/head";
 
 export default function HomeLayout() {
-  const [loaded, error] = useFonts({
+  useFonts({
     Poppins_300Light,
     Inter_400Regular,
     Inter_300Light,
