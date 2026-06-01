@@ -42,16 +42,13 @@ export default function ClientesScreen() {
       setErrorMessage(null);
     } catch (error) {
       setErrorMessage("Não foi possível carregar os clientes.");
-      console.error("Erro ao listar clientes:", error);
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
   }, []);
 
-  useEffect(() => {
-    loadClientes();
-  }, [loadClientes]);
+  useEffect(() => { loadClientes(); }, [loadClientes]);
 
   function openCreate() {
     setEditing(null);
@@ -85,27 +82,24 @@ export default function ClientesScreen() {
       }
       closeModal();
       await loadClientes();
-    } catch (error) {
+    } catch {
       Alert.alert("Erro", "Não foi possível salvar o cliente.");
-      console.error("Erro ao salvar cliente:", error);
     } finally {
       setSaving(false);
     }
   }
 
   function handleDelete(cliente: Cliente) {
-    Alert.alert("Excluir cliente", `Deseja remover "${cliente.nome ?? "este cliente"}"?`, [
+    Alert.alert("Excluir cliente", `Deseja remover "${cliente.nome}"?`, [
       { text: "Cancelar", style: "cancel" },
       {
-        text: "Excluir",
-        style: "destructive",
+        text: "Excluir", style: "destructive",
         onPress: async () => {
           try {
             await deleteCliente(cliente.$id);
             await loadClientes();
-          } catch (error) {
+          } catch {
             Alert.alert("Erro", "Não foi possível excluir o cliente.");
-            console.error("Erro ao excluir cliente:", error);
           }
         },
       },
@@ -115,36 +109,39 @@ export default function ClientesScreen() {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Clientes</Text>
-        <Pressable style={styles.primaryButton} onPress={openCreate}>
-          <Text style={styles.primaryButtonText}>+ Novo cliente</Text>
+        <View>
+          <Text style={styles.headerLabel}>GERENCIAR</Text>
+          <Text style={styles.headerTitle}>Clientes</Text>
+        </View>
+        <Pressable style={styles.addButton} onPress={openCreate}>
+          <Text style={styles.addButtonText}>+ Novo</Text>
         </Pressable>
       </View>
 
       {loading ? (
-        <ActivityIndicator size="large" color="#0B63F6" />
+        <ActivityIndicator size="large" color="#C9A84C" style={{ marginTop: 40 }} />
       ) : errorMessage ? (
         <Text style={styles.error}>{errorMessage}</Text>
       ) : (
         <FlatList
           data={clientes}
           keyExtractor={(item) => item.$id}
-          refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={() => loadClientes(true)} />
-          }
-          ListEmptyComponent={
-            <Text style={styles.empty}>Nenhum cliente cadastrado.</Text>
-          }
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => loadClientes(true)} tintColor="#C9A84C" />}
+          ListEmptyComponent={<Text style={styles.empty}>Nenhum cliente cadastrado.</Text>}
+          contentContainerStyle={{ paddingBottom: 24 }}
           renderItem={({ item }) => (
             <View style={styles.card}>
-              <Text style={styles.title}>{item.nome ?? "Sem nome"}</Text>
-              <Text style={styles.meta}>Telefone: {item.telefone ?? "Não informado"}</Text>
-              <View style={styles.actions}>
-                <Pressable style={[styles.actionButton, styles.editButton]} onPress={() => openEdit(item)}>
-                  <Text style={styles.actionText}>Editar</Text>
+              <View style={styles.cardAccent} />
+              <View style={styles.cardContent}>
+                <Text style={styles.cardName}>{item.nome ?? "Sem nome"}</Text>
+                <Text style={styles.cardMeta}>📞 {item.telefone || "Não informado"}</Text>
+              </View>
+              <View style={styles.cardActions}>
+                <Pressable style={styles.editBtn} onPress={() => openEdit(item)}>
+                  <Text style={styles.editBtnText}>Editar</Text>
                 </Pressable>
-                <Pressable style={[styles.actionButton, styles.deleteButton]} onPress={() => handleDelete(item)}>
-                  <Text style={styles.actionText}>Excluir</Text>
+                <Pressable style={styles.deleteBtn} onPress={() => handleDelete(item)}>
+                  <Text style={styles.deleteBtnText}>Excluir</Text>
                 </Pressable>
               </View>
             </View>
@@ -155,15 +152,18 @@ export default function ClientesScreen() {
       <Modal visible={modalVisible} transparent animationType="slide">
         <View style={styles.modalBackdrop}>
           <View style={styles.modalCard}>
-            <ScrollView>
-              <Text style={styles.modalTitle}>
-                {editing ? "Editar cliente" : "Novo cliente"}
-              </Text>
+            <ScrollView showsVerticalScrollIndicator={false}>
+              <View style={styles.modalHeader}>
+                <View style={styles.modalIndicator} />
+                <Text style={styles.modalTitle}>{editing ? "Editar cliente" : "Novo cliente"}</Text>
+                <Text style={styles.modalSubtitle}>Preencha os dados abaixo</Text>
+              </View>
 
               <Text style={styles.label}>Nome *</Text>
               <TextInput
                 style={styles.input}
-                placeholder="Nome do cliente"
+                placeholder="Nome completo"
+                placeholderTextColor="#ADADB8"
                 value={form.nome}
                 onChangeText={(v) => setForm((p) => ({ ...p, nome: v }))}
               />
@@ -172,25 +172,23 @@ export default function ClientesScreen() {
               <TextInput
                 style={styles.input}
                 placeholder="(00) 00000-0000"
+                placeholderTextColor="#ADADB8"
                 keyboardType="phone-pad"
                 value={form.telefone}
                 onChangeText={(v) => setForm((p) => ({ ...p, telefone: v }))}
               />
 
-              <View style={styles.modalActions}>
-                <Pressable style={styles.ghostButton} onPress={closeModal}>
-                  <Text style={styles.ghostButtonText}>Cancelar</Text>
-                </Pressable>
-                <Pressable
-                  style={[styles.primaryButton, saving && styles.disabledButton]}
-                  onPress={handleSave}
-                  disabled={saving}
-                >
-                  <Text style={styles.primaryButtonText}>
-                    {saving ? "Salvando..." : "Salvar"}
-                  </Text>
-                </Pressable>
-              </View>
+              <Pressable
+                style={[styles.saveButton, saving && styles.saveButtonDisabled]}
+                onPress={handleSave}
+                disabled={saving}
+              >
+                <Text style={styles.saveButtonText}>{saving ? "Salvando..." : "Salvar"}</Text>
+              </Pressable>
+
+              <Pressable style={styles.cancelButton} onPress={closeModal}>
+                <Text style={styles.cancelButtonText}>Cancelar</Text>
+              </Pressable>
             </ScrollView>
           </View>
         </View>
@@ -199,78 +197,117 @@ export default function ClientesScreen() {
   );
 }
 
+const GOLD = "#C9A84C";
+const GOLD_LIGHT = "#F5EDD6";
+const BG = "#F5F5F7";
+const WHITE = "#FFFFFF";
+const DARK = "#1D1D1F";
+const GRAY = "#6E6E73";
+
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 16, backgroundColor: "#F7F8FA" },
+  container: { flex: 1, backgroundColor: BG },
   header: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 12,
-    gap: 8,
+    paddingHorizontal: 20,
+    paddingTop: 24,
+    paddingBottom: 16,
+    backgroundColor: WHITE,
+    borderBottomWidth: 1,
+    borderBottomColor: "#E5E5EA",
   },
-  headerTitle: { fontSize: 18, fontWeight: "700", color: "#111827", flex: 1 },
-  card: {
-    backgroundColor: "#FFF",
-    borderRadius: 12,
-    padding: 14,
-    marginBottom: 10,
-    borderWidth: 1,
-    borderColor: "#E7E8EC",
-  },
-  title: { fontSize: 16, fontWeight: "700", marginBottom: 4, color: "#222" },
-  meta: { fontSize: 13, color: "#575A65" },
-  actions: { flexDirection: "row", gap: 8, marginTop: 10 },
-  actionButton: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8 },
-  editButton: { backgroundColor: "#DBEAFE" },
-  deleteButton: { backgroundColor: "#FEE2E2" },
-  actionText: { fontWeight: "600", color: "#1F2937" },
-  primaryButton: {
-    backgroundColor: "#0B63F6",
-    paddingHorizontal: 12,
+  headerLabel: { fontSize: 11, fontWeight: "600", color: GOLD, letterSpacing: 1.5 },
+  headerTitle: { fontSize: 26, fontWeight: "700", color: DARK, marginTop: 2 },
+  addButton: {
+    backgroundColor: GOLD,
+    paddingHorizontal: 18,
     paddingVertical: 10,
-    borderRadius: 10,
-    alignItems: "center",
-    justifyContent: "center",
-    minWidth: 120,
+    borderRadius: 20,
   },
-  primaryButtonText: { color: "#FFF", fontWeight: "700" },
-  disabledButton: { opacity: 0.6 },
-  error: { color: "#A4161A", fontWeight: "600" },
-  empty: { textAlign: "center", marginTop: 20, color: "#6B7280" },
+  addButtonText: { color: WHITE, fontWeight: "700", fontSize: 14 },
+  card: {
+    backgroundColor: WHITE,
+    borderRadius: 16,
+    marginHorizontal: 16,
+    marginTop: 12,
+    flexDirection: "row",
+    alignItems: "center",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    elevation: 3,
+    overflow: "hidden",
+  },
+  cardAccent: { width: 4, backgroundColor: GOLD, alignSelf: "stretch" },
+  cardContent: { flex: 1, paddingVertical: 16, paddingHorizontal: 14 },
+  cardName: { fontSize: 16, fontWeight: "600", color: DARK, marginBottom: 4 },
+  cardMeta: { fontSize: 13, color: GRAY },
+  cardActions: { flexDirection: "column", gap: 6, paddingRight: 12, paddingVertical: 12 },
+  editBtn: {
+    backgroundColor: GOLD_LIGHT,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    borderRadius: 10,
+  },
+  editBtnText: { color: GOLD, fontWeight: "600", fontSize: 13 },
+  deleteBtn: {
+    backgroundColor: "#FFF0F0",
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    borderRadius: 10,
+  },
+  deleteBtnText: { color: "#C0392B", fontWeight: "600", fontSize: 13 },
+  error: { color: "#C0392B", textAlign: "center", marginTop: 40, fontSize: 14 },
+  empty: { textAlign: "center", marginTop: 60, color: GRAY, fontSize: 15 },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: "rgba(0,0,0,0.35)",
-    justifyContent: "center",
-    padding: 16,
+    backgroundColor: "rgba(0,0,0,0.4)",
+    justifyContent: "flex-end",
   },
   modalCard: {
-    backgroundColor: "#FFF",
-    borderRadius: 16,
-    padding: 16,
+    backgroundColor: WHITE,
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    padding: 24,
     maxHeight: "85%",
   },
-  modalTitle: { fontSize: 18, fontWeight: "700", marginBottom: 12, color: "#111827" },
-  label: { fontSize: 13, fontWeight: "600", color: "#374151", marginBottom: 6 },
+  modalHeader: { alignItems: "center", marginBottom: 24 },
+  modalIndicator: {
+    width: 40,
+    height: 4,
+    backgroundColor: "#E5E5EA",
+    borderRadius: 2,
+    marginBottom: 16,
+  },
+  modalTitle: { fontSize: 22, fontWeight: "700", color: DARK },
+  modalSubtitle: { fontSize: 14, color: GRAY, marginTop: 4 },
+  label: { fontSize: 13, fontWeight: "600", color: GRAY, marginBottom: 8, marginTop: 4, letterSpacing: 0.5 },
   input: {
-    borderWidth: 1,
-    borderColor: "#D1D5DB",
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    marginBottom: 12,
-    backgroundColor: "#FFF",
+    borderWidth: 1.5,
+    borderColor: "#E5E5EA",
+    borderRadius: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 13,
+    marginBottom: 16,
+    backgroundColor: BG,
     fontSize: 15,
-    color: "#111827",
+    color: DARK,
   },
-  modalActions: { flexDirection: "row", justifyContent: "flex-end", gap: 8, marginTop: 8 },
-  ghostButton: {
-    borderWidth: 1,
-    borderColor: "#D1D5DB",
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: 10,
+  saveButton: {
+    backgroundColor: GOLD,
+    borderRadius: 14,
+    paddingVertical: 16,
     alignItems: "center",
-    justifyContent: "center",
+    marginTop: 8,
   },
-  ghostButtonText: { color: "#374151", fontWeight: "600" },
+  saveButtonDisabled: { opacity: 0.6 },
+  saveButtonText: { color: WHITE, fontWeight: "700", fontSize: 16 },
+  cancelButton: {
+    paddingVertical: 14,
+    alignItems: "center",
+    marginTop: 8,
+  },
+  cancelButtonText: { color: GRAY, fontWeight: "600", fontSize: 15 },
 });
