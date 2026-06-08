@@ -3,7 +3,9 @@ import {
   ActivityIndicator,
   Alert,
   FlatList,
+  KeyboardAvoidingView,
   Modal,
+  Platform,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -12,6 +14,7 @@ import {
   View,
 } from "react-native";
 import type { Cliente, Produto, SaleInput, Venda, Vendedor } from "@/src/types/entities";
+import { Colors } from "@/src/constants/theme";
 import {
   createVenda,
   deleteVenda,
@@ -265,12 +268,7 @@ export default function VendasScreen() {
   );
 }
 
-const GOLD = "#C9A84C";
-const GOLD_LIGHT = "#F5EDD6";
-const BG = "#F5F5F7";
-const WHITE = "#FFFFFF";
-const DARK = "#1D1D1F";
-const GRAY = "#6E6E73";
+const { gold: GOLD, goldLight: GOLD_LIGHT, bg: BG, white: WHITE, dark: DARK, gray: GRAY } = Colors;
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: BG },

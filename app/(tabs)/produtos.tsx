@@ -3,7 +3,9 @@ import {
   ActivityIndicator,
   Alert,
   FlatList,
+  KeyboardAvoidingView,
   Modal,
+  Platform,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -13,6 +15,7 @@ import {
   View,
 } from "react-native";
 import type { Produto } from "@/src/types/entities";
+import { Colors } from "@/src/constants/theme";
 import {
   createProduto,
   deleteProduto,
@@ -69,13 +72,19 @@ export default function ProdutosScreen() {
   }
 
   async function handleSave() {
-    if (!form.nome.trim() || !form.preco.trim()) {
-      Alert.alert("Campos obrigatórios", "Informe nome e preço do produto.");
+    if (!form.nome.trim()) {
+      Alert.alert("Campo obrigatório", "Informe o nome do produto.");
+      return;
+    }
+    const precoNormalizado = form.preco.trim().replace(",", ".");
+    const precoNum = parseFloat(precoNormalizado);
+    if (!precoNormalizado || isNaN(precoNum) || precoNum < 0) {
+      Alert.alert("Preço inválido", "Informe um valor numérico válido (ex: 29,90).");
       return;
     }
     try {
       setSaving(true);
-      const payload = { nome: form.nome.trim(), preco: form.preco.trim(), imagem: form.imagem.trim() || undefined };
+      const payload = { nome: form.nome.trim(), preco: precoNormalizado, imagem: form.imagem.trim() || undefined };
       if (editing) await updateProduto(editing.$id, payload);
       else await createProduto(payload);
       closeModal();
@@ -146,9 +155,10 @@ export default function ProdutosScreen() {
       )}
 
       <Modal visible={modalVisible} transparent animationType="slide">
+        <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={{ flex: 1 }}>
         <View style={styles.modalBackdrop}>
           <View style={styles.modalCard}>
-            <ScrollView showsVerticalScrollIndicator={false}>
+            <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
               <View style={styles.modalHeader}>
                 <View style={styles.modalIndicator} />
                 <Text style={styles.modalTitle}>{editing ? "Editar produto" : "Novo produto"}</Text>
@@ -173,17 +183,13 @@ export default function ProdutosScreen() {
             </ScrollView>
           </View>
         </View>
+        </KeyboardAvoidingView>
       </Modal>
     </View>
   );
 }
 
-const GOLD = "#C9A84C";
-const GOLD_LIGHT = "#F5EDD6";
-const BG = "#F5F5F7";
-const WHITE = "#FFFFFF";
-const DARK = "#1D1D1F";
-const GRAY = "#6E6E73";
+const { gold: GOLD, goldLight: GOLD_LIGHT, bg: BG, white: WHITE, dark: DARK, gray: GRAY } = Colors;
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: BG },

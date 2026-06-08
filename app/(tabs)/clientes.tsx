@@ -3,7 +3,9 @@ import {
   ActivityIndicator,
   Alert,
   FlatList,
+  KeyboardAvoidingView,
   Modal,
+  Platform,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -13,6 +15,7 @@ import {
   View,
 } from "react-native";
 import type { Cliente } from "@/src/types/entities";
+import { Colors } from "@/src/constants/theme";
 import {
   createCliente,
   deleteCliente,
@@ -150,9 +153,10 @@ export default function ClientesScreen() {
       )}
 
       <Modal visible={modalVisible} transparent animationType="slide">
+        <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={{ flex: 1 }}>
         <View style={styles.modalBackdrop}>
           <View style={styles.modalCard}>
-            <ScrollView showsVerticalScrollIndicator={false}>
+            <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
               <View style={styles.modalHeader}>
                 <View style={styles.modalIndicator} />
                 <Text style={styles.modalTitle}>{editing ? "Editar cliente" : "Novo cliente"}</Text>
@@ -192,17 +196,13 @@ export default function ClientesScreen() {
             </ScrollView>
           </View>
         </View>
+        </KeyboardAvoidingView>
       </Modal>
     </View>
   );
 }
 
-const GOLD = "#C9A84C";
-const GOLD_LIGHT = "#F5EDD6";
-const BG = "#F5F5F7";
-const WHITE = "#FFFFFF";
-const DARK = "#1D1D1F";
-const GRAY = "#6E6E73";
+const { gold: GOLD, goldLight: GOLD_LIGHT, bg: BG, white: WHITE, dark: DARK, gray: GRAY } = Colors;
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: BG },

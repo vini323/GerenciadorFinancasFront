@@ -3,7 +3,9 @@ import {
   ActivityIndicator,
   Alert,
   FlatList,
+  KeyboardAvoidingView,
   Modal,
+  Platform,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -13,6 +15,7 @@ import {
   View,
 } from "react-native";
 import type { Vendedor } from "@/src/types/entities";
+import { Colors } from "@/src/constants/theme";
 import {
   createVendedor,
   deleteVendedor,
@@ -100,7 +103,7 @@ export default function VendedoresScreen() {
           renderItem={({ item }) => (
             <View style={styles.card}>
               <View style={styles.avatar}>
-                <Text style={styles.avatarText}>{(item.nome ?? "?")[0].toUpperCase()}</Text>
+                <Text style={styles.avatarText}>{(item.nome?.trim() ? item.nome.trim()[0] : "?").toUpperCase()}</Text>
               </View>
               <View style={styles.cardContent}>
                 <Text style={styles.cardName}>{item.nome ?? "Sem nome"}</Text>
@@ -120,9 +123,10 @@ export default function VendedoresScreen() {
       )}
 
       <Modal visible={modalVisible} transparent animationType="slide">
+        <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={{ flex: 1 }}>
         <View style={styles.modalBackdrop}>
           <View style={styles.modalCard}>
-            <ScrollView showsVerticalScrollIndicator={false}>
+            <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
               <View style={styles.modalHeader}>
                 <View style={styles.modalIndicator} />
                 <Text style={styles.modalTitle}>{editing ? "Editar vendedor" : "Novo vendedor"}</Text>
@@ -141,17 +145,13 @@ export default function VendedoresScreen() {
             </ScrollView>
           </View>
         </View>
+        </KeyboardAvoidingView>
       </Modal>
     </View>
   );
 }
 
-const GOLD = "#C9A84C";
-const GOLD_LIGHT = "#F5EDD6";
-const BG = "#F5F5F7";
-const WHITE = "#FFFFFF";
-const DARK = "#1D1D1F";
-const GRAY = "#6E6E73";
+const { gold: GOLD, goldLight: GOLD_LIGHT, bg: BG, white: WHITE, dark: DARK, gray: GRAY } = Colors;
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: BG },

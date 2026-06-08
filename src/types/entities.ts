@@ -19,8 +19,9 @@ export type Vendedor = Models.Document & {
 export type Venda = Models.Document & {
   cliente?: string;
   vendedor?: string;
-  itens?: string;
-  "itens[]"?: string;
+  /** Appwrite pode retornar o campo como string escalar ou como array serializado */
+  itens?: string | string[];
+  "itens[]"?: string[];
 };
 
 export type SaleInput = {
